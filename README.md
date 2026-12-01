@@ -1,6 +1,4 @@
-# AI-journal-pipeline
-
-[中文](README.zh-CN.md)
+# Assiant for AI reasearch
 
 A 12-stage, gate-checked workflow for AI method papers (CV, NLP/LLM, multimodal & affective computing, speech, time series / physiological signals, medical AI). It bundles 53 open-source sub-skills and a three-platform division of labour with machine-checked tamper protection. Nothing is fabricated: unrun results stay `not_run`.
 
