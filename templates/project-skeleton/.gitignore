@@ -1,0 +1,9 @@
+.pipeline_root
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+# 大文件按需自行管理：
+06_runs/**/checkpoints/
+*.ckpt
+*.pt
+*.pth

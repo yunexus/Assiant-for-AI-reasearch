@@ -1,0 +1,122 @@
+{
+  "schema_version": "1.1.0",
+  "note": "Single source of truth for stage gates (general AI edition). Paths are relative to the project directory. 'any_of' groups accept Chinese or English keywords. Machine checks only test structure and keywords; they never prove scientific correctness.",
+  "placeholder_patterns": ["TODO", "TBD", "XXX", "\\?\\?", "\\[CITATION", "\\[REF\\]", "待补", "占位", "lorem ipsum"],
+  "stages": [
+    {
+      "id": 0, "key": "setup", "name": "启动与项目配置",
+      "checks": [
+        {"type": "config_fields", "path": "research.yaml",
+         "fields": ["domain", "research_goal", "task", "modality", "independent_unit", "datasets", "compute.platform", "compute.gpu_model", "target_venues"],
+         "desc": "关键字段已填写（不知道的写 unknown，不能留空）"},
+        {"type": "file", "path": "venue_profile.md", "desc": "目标 venue 档案（见 references/venue-adaptation.md）"},
+        {"type": "contains", "path": "venue_profile.md", "any_of": [["http"], ["核对日期", "verified on"]],
+         "desc": "档案写明官网来源链接和核对日期"},
+        {"type": "no_placeholders", "path": "venue_profile.md", "desc": "档案已填完（无「待补」等占位符）"}
+      ]
+    },
+    {
+      "id": 1, "key": "idea", "name": "选题",
+      "checks": [
+        {"type": "file", "path": "01_ideas/selected_idea.md", "desc": "已选定的 idea 卡片"},
+        {"type": "contains", "path": "01_ideas/selected_idea.md",
+         "any_of": [["可证伪", "证伪条件", "falsif"], ["最接近", "closest", "相近工作", "related work"], ["假设", "hypothesis"]],
+         "desc": "写明假设、可证伪条件、最接近的已有工作"}
+      ]
+    },
+    {
+      "id": 2, "key": "literature", "name": "相关工作",
+      "checks": [
+        {"type": "file", "path": "02_literature/refs.bib", "desc": "BibTeX 文献库"},
+        {"type": "contains", "path": "02_literature/refs.bib", "any_of": [["@"]], "desc": "refs.bib 至少有一条条目"},
+        {"type": "file", "path": "02_literature/reference_audit.md", "desc": "文献核实记录（每条可核实）"}
+      ]
+    },
+    {
+      "id": 3, "key": "plan", "name": "实验方案",
+      "checks": [
+        {"type": "file", "path": "03_plan/experiment_plan.md", "desc": "冻结的实验计划"},
+        {"type": "contains", "path": "03_plan/experiment_plan.md",
+         "any_of": [["基线", "baseline"], ["消融", "ablation"], ["指标", "metric"], ["go/no-go", "go-no-go", "停止条件", "停止规则"]],
+         "desc": "计划含基线、消融、指标、go/no-go 条件"},
+        {"type": "file", "path": "03_plan/necessity_check.md", "desc": "每个实验的必要性检查（experiment-necessity-check）"}
+      ]
+    },
+    {
+      "id": 4, "key": "data", "name": "数据审查",
+      "checks": [
+        {"type": "file", "path": "04_data_audit/data_audit.md", "desc": "数据审查报告"},
+        {"type": "contains", "path": "04_data_audit/data_audit.md",
+         "any_of": [["独立单元", "受试者", "患者", "说话人", "时间截断", "subject", "patient", "speaker", "group", "unit", "temporal"], ["划分", "split"], ["泄漏", "leakage"]],
+         "desc": "说明按独立分析单元划分并检查过泄漏"},
+        {"type": "dir_nonempty", "path": "04_data_audit/splits", "desc": "划分文件（train/val/test 名单）"}
+      ]
+    },
+    {
+      "id": 5, "key": "build", "name": "基线与方法实现",
+      "checks": [
+        {"type": "dir_nonempty", "path": "05_code", "desc": "代码已就位"},
+        {"type": "file", "path": "05_code/BASELINES.md", "desc": "基线清单与运行状态"},
+        {"type": "contains", "path": "05_code/BASELINES.md", "any_of": [["seed", "种子"]], "desc": "记录了随机种子 / 可复现设置"}
+      ]
+    },
+    {
+      "id": 6, "key": "train", "name": "训练",
+      "checks": [
+        {"type": "state_flag", "flag": "training_authorized", "value": true, "desc": "用户已明确授权训练"},
+        {"type": "file", "path": "06_runs/run_log.md", "desc": "运行记录（每次运行的配置、日志位置、状态）"},
+        {"type": "dir_nonempty", "path": "06_runs", "exclude": ["run_log.md", "README.md"], "desc": "存在真实运行日志（如 TensorBoard）"},
+        {"type": "contains", "path": "06_runs/run_log.md",
+         "when": {"field": "compute.platform", "in": ["colab", "mixed"]},
+         "any_of": [["计算单元", "compute unit"], ["T4", "L4", "A100", "G4", "H100", "CPU"], ["已关机", "已释放", "stopped", "released"]],
+         "desc": "Colab 运行记录写明 GPU 型号、花费的计算单元、已关机"}
+      ]
+    },
+    {
+      "id": 7, "key": "evaluate", "name": "评估与显著性",
+      "checks": [
+        {"type": "file", "path": "07_results/metrics.csv", "desc": "逐方法 / 逐独立单元指标"},
+        {"type": "file", "path": "07_results/stats.md", "desc": "统计分析"},
+        {"type": "contains", "path": "07_results/stats.md",
+         "any_of": [["置信区间", "95% ci", "95%ci", "confidence interval"], ["p 值", "p-value", "p=", "p <", "p<", "显著", "significan"]],
+         "desc": "附置信区间和显著性检验"}
+      ]
+    },
+    {
+      "id": 8, "key": "figures", "name": "出图",
+      "checks": [
+        {"type": "dir_nonempty", "path": "08_figures", "exclude": ["figure_check.md", "README.md"], "desc": "图文件"},
+        {"type": "file", "path": "08_figures/figure_check.md", "desc": "图中数字与 07_results 一致性核对"}
+      ]
+    },
+    {
+      "id": 9, "key": "write", "name": "写作",
+      "checks": [
+        {"type": "glob_any", "path": "09_paper", "patterns": ["*.tex", "*.md", "*.docx"], "exclude": ["README.md"], "desc": "论文稿件"},
+        {"type": "no_placeholders", "path": "09_paper", "patterns": ["*.tex", "*.md"], "exclude": ["README.md"], "desc": "正文无占位符"},
+        {"type": "file", "path": "09_paper/style_adaptation.md", "desc": "风格适配记录（venue-style-adapt 语料与规则，或写明未做的原因）"}
+      ]
+    },
+    {
+      "id": 10, "key": "submit", "name": "投稿前检查",
+      "checks": [
+        {"type": "file", "path": "10_review/self_review.md", "desc": "自审报告（self-review）"},
+        {"type": "file", "path": "10_review/reference_audit.md", "desc": "参考文献核实（verify-refs）"},
+        {"type": "file", "path": "10_review/submission_checklist.md", "desc": "投稿清单：模板、页数、匿名化、补充材料"},
+        {"type": "contains", "path": "10_review/submission_checklist.md", "any_of": [["官网", "official"], ["核对日期", "verified on"], ["http"]],
+         "desc": "清单注明投稿前重新核对官网的链接和日期"}
+      ]
+    },
+    {
+      "id": 11, "key": "revise", "name": "返修",
+      "checks": [
+        {"type": "file", "path": "11_revision/response_to_reviewers.md", "desc": "逐条回复"},
+        {"type": "no_placeholders", "path": "11_revision", "patterns": ["*.md", "*.tex"], "exclude": ["README.md"], "desc": "回复无占位符"}
+      ]
+    },
+    {
+      "id": 12, "key": "present", "name": "报告与海报",
+      "checks": []
+    }
+  ]
+}

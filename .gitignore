@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.pipeline_root
+roles.yaml
+state.json
+.venv/
+.DS_Store

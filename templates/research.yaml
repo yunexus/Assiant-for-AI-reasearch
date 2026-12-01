@@ -1,0 +1,34 @@
+# 全 AI 领域项目配置。不知道的填 unknown，不要留空；阶段 0 门槛会检查。
+project_name: null
+domain: null                 # cv / nlp_llm / multimodal / speech_affective / time_series / medical_ai / tabular_graph / rl_agents / other
+research_goal: null          # 一句话：想解决什么科学或方法问题，例如"多模态访谈抑郁症检测中的模态缺失鲁棒融合"
+task: null                   # classification / regression / segmentation / detection / generation / reasoning / retrieval / forecasting / other
+modality: null               # text / image / video / audio / audio+text+video / eeg_ecg / medical_imaging / tabular / graph / multi-modal / other
+independent_unit: null       # 独立分析与划分单元：subject / patient / speaker / video / document / site / timestamp / sample / unknown
+datasets: []                 # 例：- {name: DAIC-WOZ, n_units: 189, n_groups: 1, access: obtained | applied | public-not-downloaded | unknown}
+annotation_type: null        # class-label / continuous-score / span-qa / mask / bbox / pair-preference / none / unknown
+compute:                     # 阶段 0 先运行 scripts/check_compute.py（只读）再问用户，见 references/compute.md
+  platform: null             # local（本机 GPU）/ colab / server（实验室服务器或其他云）/ mixed（小测试本机或 Colab CPU，正式训练 Colab GPU）/ undecided
+  gpu_model: null            # 本机写显卡型号（如 RTX 3060 12GB）；Colab 写默认 GPU；不知道写 unknown
+  gpu_count: null
+  max_gpu_hours: null
+  colab:                     # 只在 platform 为 colab / mixed 时填写
+    budget_units: null       # 本论文最多花多少 Colab 计算单元
+    default_gpu: null        # T4 / L4 / A100 / G4（以账号可用为准）
+    fallback_gpu: T4         # 默认 GPU 申请不到时退回
+    data_transfer: upload    # upload / drive（挂载 Google Drive，需用户本人在终端操作）
+  server:                    # 只在 platform 为 server 时填写
+    access: null             # 例：ssh user@host；不要写密码
+deadline: null               # 例：2027-04-15
+target_venues: []            # 例：[ACM MM, IEEE TAFFC] 或 [NeurIPS, ICLR] 或 [MICCAI, IEEE TMI]
+venue_preset: null           # general_ml / nlp_llm / cv_multimodal / speech_affective / medical_ai / time_series_bio / custom
+paper_type: null             # conference / journal
+baseline_codebase: null      # 已有代码仓库路径或链接，没有写 none
+preferred_directions: []
+excluded_directions: []
+permissions:                 # 训练、下载数据、付费服务默认关闭，需用户明确同意后再打开
+  allow_training: false
+  allow_data_download: false
+  allow_paid_services: false
+  allow_network_research: true
+notes: []

@@ -1,0 +1,57 @@
+# 复制为 roles.yaml 后按需修改（项目根目录或工具箱根目录均可）。
+# 模型名与订阅方案按本项目设计固定为三平台组合；这里只决定"怎么唤起各平台"。
+#
+# ── 两种用法 ──────────────────────────────────────────────
+# 1) --mode manual（零风险）：脚本只生成任务文件并告诉你"在哪个平台粘贴哪一句"，
+#    你在各平台自己的官方界面里操作。完全不涉及脚本化调用。
+# 2) --mode cli：脚本无界面地调用下面的命令。能否用订阅额度做这种无人值守调用，
+#    各平台条款说法不一且在变（见 README「订阅与条款」），请自行核对；
+#    最稳妥的是改用各平台的 API key 计费。
+#
+# 参数以各 CLI 官方文档为准，装好后先运行：
+#     python scripts/dispatch.py --dir PROJ --doctor
+# 若某个标志在你的版本不存在，直接改下面的 cmd 即可，脚本不依赖具体标志。
+#
+# 安全：无界面运行时没人点"允许"。只给最小权限；不要加"跳过全部权限确认"类参数。
+
+roles:
+  A:
+    label: "角色 A · Gemini 4 Neon（总控/规划/写作）"
+    # 官方文档：-p 单轮非交互；--approval-mode auto_edit 只自动批准文件编辑。
+    # 如首次提示"工作区未受信任"，可设 env 里的 GEMINI_CLI_TRUST_WORKSPACE。
+    # 注意：部分账户的 Gemini CLI 已被 Antigravity CLI（命令 agy）取代，
+    #       若是这样把下面的 gemini 改成 agy 即可。
+    cmd: ["gemini", "--approval-mode", "auto_edit", "-p"]
+    prompt_mode: arg
+    env: {}
+    # env: {GEMINI_CLI_TRUST_WORKSPACE: "true"}
+  B:
+    label: "角色 B · GPT-6.2 Astra/Sol（核心算法 + 独立审计）"
+    # 官方文档：codex exec 默认只读沙箱；需要写文件时显式 --sandbox workspace-write
+    # （--full-auto 已被官方标记为过时，不要用）。审计角色可去掉 --sandbox 保持只读。
+    cmd: ["codex", "exec", "--sandbox", "workspace-write"]
+    prompt_mode: arg
+  C:
+    label: "角色 C · Claude Sonnet 5.5 low（工程施工）"
+    # 官方文档：-p 无界面；--allowedTools 指定自动批准的工具。
+    # 需要在无界面下跑测试时，再按官方语法给 Bash 加受限规则。
+    cmd: ["claude", "-p", "--model", "claude-sonnet-5-5", "--allowedTools", "Read,Edit,Write"]
+    prompt_mode: arg
+    # 施工角色：每次运行后自动执行 freeze_check --verify，失败即中止并告警
+    verify_freeze_after: true
+
+# 阶段 -> 默认角色序列（与 references/stage-router.md 一致）。每步之间不会自动推进阶段。
+stage_roles:
+  0: [A]
+  1: [A]
+  2: [A]
+  3: [A, B]
+  4: [B, C]
+  5: [B, C, B]
+  6: [B, C]
+  7: [B, C]
+  8: [C, A]
+  9: [A, B]
+  10: [A, B]
+  11: [A]
+  12: [A, C]
