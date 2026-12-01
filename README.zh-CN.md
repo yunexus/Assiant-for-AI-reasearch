@@ -64,13 +64,6 @@ python scripts/dispatch.py --dir ../my-paper --run --mode manual   # 只生成�
 
 也可以让 Gemini CLI 当总控：让它执行上面的 `dispatch.py --run` 命令即可。授权训练、下载数据、开付费 GPU、推进阶段永远由你本人确认。
 
-### 订阅与条款（请务必自己核对）
-- **`--mode manual` 不涉及任何脚本化调用**，最稳妥，也是没把握时的默认选择。
-- `--mode cli` 是无人值守地调用各平台命令行。截至 2026-11-30 我们查到的公开信息：官方文档都提供了无界面模式（Claude Code `-p`、Codex `exec`、Gemini CLI `-p`），但**订阅额度能否用于脚本化调用，各平台说法不一且在变**（例如 Gemini CLI 部分账户已被 Antigravity CLI 取代，Claude 的无界面调用计费方式有变动的说法，均未能在官方条款里确认）。
-- 最稳妥的无人值守方式是使用各平台的 **API key 计费**。
-- 参数以各平台官方文档与 `--help` 为准，`roles.example.yaml` 里的命令可以随版本自行修改。
-- 本项目**没有**在你的机器上用真实账号测试过这三个 CLI；CI 只用假 CLI 验证调度、实时输出、冻结校验逻辑。
-
 ## 目录
 ```
 AGENTS.md  CLAUDE.md  GEMINI.md   规则（唯一来源 + 两个存根）

@@ -43,7 +43,5 @@ python scripts/dispatch.py --dir ../my-paper --run --mode manual   # prepare tas
 ```
 Logs: `logs/dispatch/*.task.md`, `*.out.txt`, `timeline.md`.
 
-**Terms note:** `--mode manual` involves no scripted access. Whether a consumer subscription may be used for unattended `claude -p` / `codex exec` / `gemini -p` runs is stated inconsistently across public sources and changes over time; we could not confirm it from official terms as of 2026-11-30. API-key billing is the safe route. This repo was not tested against real accounts; CI uses fake CLIs.
-
 ## License
 Original parts: MIT. Bundled upstream skills keep their licenses (MIT / Apache-2.0 / CC BY 4.0): see `SOURCES.md` and `LICENSES/`.
