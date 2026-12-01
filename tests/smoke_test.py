@@ -11,6 +11,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 PY = sys.executable
 fails = []
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 
 def run(*args, cwd=None):
@@ -66,7 +67,8 @@ with tempfile.TemporaryDirectory() as td:
     check("doctor", run(dp, "--dir", proj, "--doctor").returncode == 0)
     check("dry-run writes nothing", run(dp, "--dir", proj).returncode == 0
           and not (proj / "logs/dispatch").exists())
-    check("run stage 0", run(dp, "--dir", proj, "--run").returncode == 0)
+    r = run(dp, "--dir", proj, "--run")
+    check("run stage 0", r.returncode == 0, (r.stdout + r.stderr)[-2000:])
     check("timeline written", (proj / "logs/dispatch/timeline.md").exists())
     check("stage mismatch refused", run(dp, "--dir", proj, "--stage", "4", "--run").returncode != 0)
     check("role C tamper aborts", run(dp, "--dir", proj, "--stage", "4", "--force", "--run").returncode == 1)

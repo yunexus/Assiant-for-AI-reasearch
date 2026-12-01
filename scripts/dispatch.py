@@ -108,6 +108,7 @@ def run_cli(proj: Path, rc: dict, prompt: str, short: str, out: Path) -> int:
     use_stdin = rc.get("prompt_mode", "arg") == "stdin"
     argv = [exe] + list(rc["cmd"][1:]) + ([] if use_stdin else [short])
     env = dict(os.environ)
+    env["PYTHONIOENCODING"] = "utf-8"  # we decode the pipe as UTF-8; non-UTF-8 code pages would crash Python CLIs
     env.update({k: str(v) for k, v in (rc.get("env") or {}).items()})
     p = subprocess.Popen(argv, stdin=subprocess.PIPE if use_stdin else subprocess.DEVNULL,
                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
