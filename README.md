@@ -18,7 +18,7 @@ Open `../my-paper` with any of the three CLIs. `CLAUDE.md` and `GEMINI.md` are o
 ## Roles
 | Role | Platform | Job |
 |---|---|---|
-| A | Gemini | ideas, literature, plan + necessity check, writing, pre-submission checks |
+| A | Gemini | ideas, literature, plan + necessity check, pre-submission checks |
 | B | GPT (Astra/Sol) | core math/loss/training loop, independent audit |
 | C | Claude Sonnet (low effort) | DataLoader, logging, plotting from a de-sensitised handoff bundle |
 
